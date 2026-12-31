@@ -38,8 +38,8 @@ export function chapters() {
   const footer = document.querySelector("footer");
   return (t) => {
     const s = (a, b) => ease(t, a, b);
-    const zoom = s(3.45, 4.85),
-      tilt = s(6.1, 7),
+    const zoom = s(3.36, 4.24),
+      tilt = s(6.37, 7.03),
       turn = s(7, 7.95),
       exit = s(8.4, 9.55);
     const mobile = innerWidth <= 700;
@@ -55,7 +55,7 @@ export function chapters() {
       tilt === 0 ? "110%" : 110 - tilt * (110 - (mobile ? 24 : 14)) + "vw";
     road.style.transform =
       "translate(-50%," + -50 * tilt + "%) rotate(" + 90 * turn + "deg)";
-    road.style.opacity = s(3.44, 3.7);
+    road.style.opacity = s(3.3, 3.4);
     road.style.setProperty("--lines", tilt);
     road.style.backgroundPosition = -t * 280 + "px center";
     ghost.style.opacity = zoom * (1 - tilt);

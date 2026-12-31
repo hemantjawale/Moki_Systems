@@ -27,6 +27,15 @@ export function createScene(canvas) {
     head = spreader(yard),
     lorry = truck(yard);
   const shadows = lorry.getObjectsByProperty("name", "shadow");
+  function wheels(vehicle) {
+    const hubs = vehicle.getObjectsByProperty("name", "wheel");
+    return (distance) => {
+      for (const hub of hubs)
+        hub.rotation.z = (-distance * hub.userData.s) / hub.userData.r;
+    };
+  }
+  const rollStacker = wheels(handler.g),
+    rollTruck = wheels(lorry);
   let w, h, sea;
   return function render(t) {
     canvas.hidden = false;
@@ -37,19 +46,21 @@ export function createScene(canvas) {
       renderer.setSize(w, h, false);
     }
     const step = (a, b) => ease(t, a, b);
-    const advance = step(0.35, 1.35),
-      turn = step(1.6, 2.8),
-      lift = step(1.36, 1.83),
-      drop = step(2.75, 3.38),
-      leave = step(3.4, 4.38);
-    const zoom = step(3.45, 4.85),
-      overhead = step(6.1, 7),
+    const advance = step(0.15, 1.14),
+      turn = step(1.47, 2.59),
+      lift = step(1.24, 1.72),
+      approach = step(2.53, 3.06),
+      drop = step(3.01, 3.24),
+      release = step(3.3, 3.64),
+      leave = step(3.56, 4.25);
+    const zoom = step(3.36, 4.24),
+      overhead = step(6.37, 7.03),
       rotate = step(7, 7.95);
     const width =
       Math.max(23, (12.7 * w) / h) +
-      zoom * (2 + 8 * clamp(w / h - 0.6)) +
+      zoom * (3 + 12 * clamp(w / h - 0.6)) +
       rotate * 42 * clamp(w / h - 0.6) -
-      step(1.5, 2.8) * (1 - zoom) * 3 * clamp(1.5 - w / h);
+      step(1.5, 2.8) * (1 - zoom) * (1.1 + 2 * clamp(1.5 - w / h));
     const height = (width * h) / w;
     camera.left = -width / 2;
     camera.right = width / 2;
@@ -68,30 +79,34 @@ export function createScene(canvas) {
       height * ((0.5 - floor) * (1 - overhead) + road * 0.88) - 1.2 * overhead;
     frame.rotation.z = -half * rotate;
     yard.rotation.x = 0.006 + (half - 0.006) * overhead;
-    const travel = -1.1 * turn + 2.2 * step(4.65, 6.85) - 1.1 * rotate;
-    const x = 5.4 * (1 - turn) + travel;
-    const bottom = 2.6 + 0.95 * lift - 2.35 * drop;
-    base.position.x = 5.4 + 17 * step(1.8, 2.65);
+    // Truck and load share the fifth-wheel offset once the chassis is aligned.
+    const travel =
+      -5.76 * step(3.38, 4.61) + 4.45 * step(5, 7.18) - 0.08 * rotate;
+    const x = 5.4 - 7.82 * step(1.43, 2.34) + 2.42 * step(2.4, 3.16) + travel;
+    const bottom = 2.6 + 0.89 * lift - 0.84 * step(2.06, 2.75) - 1.45 * drop;
+    base.position.x = 5.4 + 9.2 * step(1.86, 2.98);
     load.position.set(x, bottom, 0);
     load.rotation.y = half * (1 - turn);
     head.rotation.y = load.rotation.y;
     head.position.set(
-      x - 4 * (1 - advance) - 24 * leave,
-      bottom + 2.6 + 1.03 * (1 - advance) + step(3.38, 3.8) * 0.81,
+      x - 4 * (1 - advance) - 21 * leave,
+      bottom + 2.6 + 0.88 * (1 - step(0.7, 1.19)) + 0.7 * release,
       0,
     );
-    const angle = turn * half;
-    const reach = 7.25 - 0.3 * advance + turn;
+    const angle = turn * half,
+      reach = 7.25 - 2.12 * advance + 0.76 * turn;
     handler.g.rotation.y = -angle;
     handler.g.position.set(
       head.position.x - Math.cos(angle) * reach,
       0,
       -Math.sin(angle) * reach,
     );
-    handler.reach(reach, head.position.y + 0.55);
-    lorry.position.x = travel + 23 * (1 - step(2.08, 2.83));
-    handler.g.visible = head.visible = t < 4.38;
-    base.visible = t < 2.65;
+    handler.reach(reach, head.position.y + 0.58);
+    lorry.position.x = x + 20 * (1 - approach);
+    rollTruck(-20 * approach + 47 * step(3.4, 7.4));
+    rollStacker(6.12 * advance - 4.29 * turn);
+    handler.g.visible = head.visible = t < 4.25;
+    base.visible = t < 2.98;
     if (t < 9.55) renderer.render(scene, camera);
     if (t > 8.4) {
       sea ??= ocean(renderer);
