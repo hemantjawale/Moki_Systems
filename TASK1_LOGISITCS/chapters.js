@@ -1,4 +1,4 @@
-import { ease } from "./motion";
+import { ease, route } from "./motion";
 const services = [
   [
     "Air freight",
@@ -26,6 +26,13 @@ export function chapters() {
   root.innerHTML = `
  <div class="ghost">Our services</div>
  <div class="road"></div>
+ <svg class="junction" preserveAspectRatio="none" aria-hidden="true">
+ <g fill="none" stroke="#090b13" stroke-width="11.2">
+ <path d="M-250 0 H-20 A20 20 0 0 1 0 20 V500"/>
+ <path d="M-20 0 C-3 0 -10 12 12 12 H250"/>
+ </g>
+ <path fill="#090b13" d="M-4 6 Q-1 12 12 12 V17.6 H7.6 Q5.6 17.6 5.6 19.6 V25 H-3Z"/>
+ </svg>
  <div class="strip">
  <section class="intro"><h2>Everything your<br>freight needs.<br><span>Under one group.</span></h2>
  <p>From the first pickup to the last mile, our team coordinates transport, clearance and storage across your supply chain.</p></section>
@@ -34,15 +41,25 @@ export function chapters() {
  <section class="milestones"><h2><span>Reliability</span><br>at every<br>milestone</h2>
  <p>Follow your shipment from departure to delivery. Your dedicated coordinator keeps you informed at every handoff.</p>
  <div><b>01</b> Pickup<hr><b>02</b> In transit<hr><b>03</b> Delivered</div></section>`;
-  const [ghost, road, strip, info] = root.children;
+  const [ghost, road, junction, strip, info] = root.children;
   const footer = document.querySelector("footer");
   return (t) => {
     const s = (a, b) => ease(t, a, b);
     const zoom = s(3.36, 4.24),
       tilt = s(6.37, 7.03),
-      turn = s(7, 7.95),
       exit = s(8.4, 9.55);
-    const mobile = innerWidth <= 700;
+    const path = route(t, innerWidth / innerHeight);
+    junction.style.display = t >= 7.08 ? "block" : "none";
+    if (t >= 7.08)
+      junction.setAttribute(
+        "viewBox",
+        [
+          -path.width / 2 - path.startX,
+          -path.height / 2 - path.startY,
+          path.width,
+          path.height,
+        ].join(" "),
+      );
     const boundary =
       97.1 -
       53 * zoom -
@@ -51,20 +68,19 @@ export function chapters() {
         (1 - zoom);
     const top = boundary - tilt * (boundary - 50);
     road.style.top = top + "%";
-    road.style.height =
-      tilt === 0 ? "110%" : 110 - tilt * (110 - (mobile ? 24 : 14)) + "vw";
-    road.style.transform =
-      "translate(-50%," + -50 * tilt + "%) rotate(" + 90 * turn + "deg)";
-    road.style.opacity = s(3.3, 3.4);
-    road.style.setProperty("--lines", tilt);
-    road.style.backgroundPosition = -t * 280 + "px center";
+    const band = (100 * 11.2) / path.height;
+    road.style.height = 110 * (1 - tilt) + band * tilt + "%";
+    road.style.transform = "translate(-50%," + -50 * tilt + "%)";
+    road.style.opacity = t >= 7.08 ? 0 : s(3.3, 3.4);
     ghost.style.opacity = zoom * (1 - tilt);
     ghost.style.transform = "translateX(" + (60 - 110 * s(4, 6.6)) + "vw)";
     strip.style.top = boundary + "%";
-    strip.style.opacity = zoom * (1 - s(6.2, 6.7));
+    strip.style.opacity = s(4.12, 4.74) * (1 - s(6.3, 6.79));
     strip.style.transform = "translateX(" + -100 * s(5, 5.85) + "vw)";
-    info.style.opacity = s(7.48, 7.95);
-    info.style.transform = "translateY(" + -100 * exit + "%)";
+    info.style.opacity = s(7.55, 7.98);
+    info.lastElementChild.style.opacity = s(7.84, 8.12);
+    info.style.transform =
+      "translateY(" + (31 * (1 - s(7.55, 8.04)) - 100 * exit) + "%)";
     footer.classList.toggle("light", (t > 3.6 && t < 6.65) || t > 8.62);
   };
 }

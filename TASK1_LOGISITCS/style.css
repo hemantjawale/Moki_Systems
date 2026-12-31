@@ -233,18 +233,14 @@ em {
 .road {
   position: absolute;
   left: 50%;
-  width: 240vmax;
-  background:
-    linear-gradient(90deg, #ffffff28 50%, transparent 50%) 0 center / 100px 2px
-      repeat-x,
-    #090b13;
+  width: 100%;
+  background: #090b13;
 }
-.road:after {
-  content: "";
+.junction {
   position: absolute;
   inset: 0;
-  background: #090b13;
-  opacity: calc(1 - var(--lines));
+  width: 100%;
+  height: 100%;
 }
 .ghost {
   position: absolute;

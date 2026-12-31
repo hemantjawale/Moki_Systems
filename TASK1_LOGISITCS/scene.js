@@ -1,7 +1,7 @@
 import { ocean } from "./sea";
 import * as T from "three";
 import { container, group, shadow, spreader, stacker, truck } from "./models";
-import { clamp, ease } from "./motion";
+import { clamp, ease, route } from "./motion";
 const half = Math.PI / 2;
 export function createScene(canvas) {
   const renderer = new T.WebGLRenderer({
@@ -26,6 +26,7 @@ export function createScene(canvas) {
   const handler = stacker(yard),
     head = spreader(yard),
     lorry = truck(yard);
+  const kingpin = lorry.getObjectByName("kingpin");
   const shadows = lorry.getObjectsByProperty("name", "shadow");
   function wheels(vehicle) {
     const hubs = vehicle.getObjectsByProperty("name", "wheel");
@@ -55,12 +56,13 @@ export function createScene(canvas) {
       leave = step(3.56, 4.25);
     const zoom = step(3.36, 4.24),
       overhead = step(6.37, 7.03),
-      rotate = step(7, 7.95);
+      path = route(t, w / h);
     const width =
-      Math.max(23, (12.7 * w) / h) +
-      zoom * (3 + 12 * clamp(w / h - 0.6)) +
-      rotate * 42 * clamp(w / h - 0.6) -
-      step(1.5, 2.8) * (1 - zoom) * (1.1 + 2 * clamp(1.5 - w / h));
+      t >= 7
+        ? path.width
+        : Math.max(23, (12.7 * w) / h) +
+          zoom * (3 + 12 * clamp(w / h - 0.6)) -
+          step(1.5, 2.8) * (1 - zoom) * (1.1 + 2 * clamp(1.5 - w / h));
     const height = (width * h) / w;
     camera.left = -width / 2;
     camera.right = width / 2;
@@ -76,13 +78,23 @@ export function createScene(canvas) {
     const road = step(8.4, 9.55);
     for (const m of shadows) m.material.opacity = 1 - overhead;
     frame.position.y =
-      height * ((0.5 - floor) * (1 - overhead) + road * 0.88) - 1.2 * overhead;
-    frame.rotation.z = -half * rotate;
+      height * ((0.5 - floor) * (1 - overhead) + road * 0.88) -
+      1.2 * overhead * (1 - step(6.7, 7.08));
+    frame.rotation.z = -path.trailing;
+    frame.position.x = 0;
+    kingpin.rotation.y = path.trailing - path.angle;
+    if (t >= 7.08) {
+      frame.position.x = path.px - 4.35 * Math.cos(path.trailing);
+      frame.position.y =
+        -path.py + 4.35 * Math.sin(path.trailing) + road * 0.91 * height;
+    }
     yard.rotation.x = 0.006 + (half - 0.006) * overhead;
     // Truck and load share the fifth-wheel offset once the chassis is aligned.
-    const travel =
-      -5.76 * step(3.38, 4.61) + 4.45 * step(5, 7.18) - 0.08 * rotate;
-    const x = 5.4 - 7.82 * step(1.43, 2.34) + 2.42 * step(2.4, 3.16) + travel;
+    const travel = -5.76 * step(3.38, 4.61) + 4.45 * step(5, 7.08);
+    const x =
+      t >= 7.08
+        ? 0
+        : 5.4 - 7.82 * step(1.43, 2.34) + 2.42 * step(2.4, 3.16) + travel;
     const bottom = 2.6 + 0.89 * lift - 0.84 * step(2.06, 2.75) - 1.45 * drop;
     base.position.x = 5.4 + 9.2 * step(1.86, 2.98);
     load.position.set(x, bottom, 0);

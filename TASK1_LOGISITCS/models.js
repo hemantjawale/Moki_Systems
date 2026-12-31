@@ -487,7 +487,7 @@ export function truck(parent) {
   shadow(g, 1, 0, 21, 6);
   // A skeletal trailer with twin beams, lateral protection and a fifth wheel.
   box(g, black, 0, 1.1, 0, 12.14, 0.2, 2.4);
-  box(g, 0x414548, 5, 0.8, 0, 6.95, 0.25, 1.85);
+
   for (let i = 0; i < 14; i++)
     box(g, steel, -5.88 + i * 0.88, 1.09, 1.211, 0.16, 0.03, 0.022);
   for (const side of [-1, 1]) {
@@ -500,14 +500,8 @@ export function truck(parent) {
       box(g, black, x, 0.65, side * 0.96, 0.089, 0.78, 0.09);
     box(g, black, 2.51, 0.6, side * 0.92, 0.14, 0.83, 0.15);
     box(g, steel, 2.51, 0.21, side * 0.92, 0.38, 0.06, 0.24);
-    round(g, 0x303237, 5.37, 0.58, side * 0.85, 1.15, 0.52, 0.55, 0.11);
-    for (const x of [5.05, 5.71])
-      box(g, black, x, 0.56, side * 1.13, 0.062, 0.48, 0.04);
-    round(g, steel, 6.1, 0.6, side * 0.86, 0.48, 0.58, 0.56);
-    for (let j = 0; j < 3; j++)
-      box(g, black, 6.12, 0.44 + j * 0.13, side * 1.15, 0.34, 0.055, 0.06);
     // Mudguards follow the shoulders without cutting through the sidewalls.
-    for (const x of [-3.38, -2.18, -0.98, 4.35, 7.59]) {
+    for (const x of [-3.38, -2.18, -0.98]) {
       mesh(
         g,
         new T.TorusGeometry(0.59, 0.049, 6, 32, Math.PI),
@@ -520,6 +514,17 @@ export function truck(parent) {
   }
   drum(g, black, -5.28, 0.67, 0, 0.24, 1.92);
   box(g, steel, -6.04, 0.24, 0, 0.095, 0.075, 2.32);
+  const pivot = group(g, 4.35);
+  pivot.name = "kingpin";
+  const tractor = group(pivot, -4.35);
+  buildCab(tractor);
+  for (const x of [-3.38, -2.18, -0.98]) wheel(g, x, 0.53, 1.08);
+  weld(g);
+  batchBoxes(g);
+  return g;
+}
+function buildCab(g) {
+  box(g, 0x414548, 5.96, 0.8, 0, 4.52, 0.25, 1.85);
   box(g, black, 7.55, 1.04, 0, 1.52, 0.63, 2.19);
   const paint = 0x232329;
   panel(
@@ -562,6 +567,21 @@ export function truck(parent) {
     2.22,
   );
   for (const side of [-1, 1]) {
+    round(g, 0x303237, 5.37, 0.58, side * 0.85, 1.15, 0.52, 0.55, 0.11);
+    for (const x of [5.05, 5.71])
+      box(g, black, x, 0.56, side * 1.13, 0.062, 0.48, 0.04);
+    round(g, steel, 6.1, 0.6, side * 0.86, 0.48, 0.58, 0.56);
+    for (let j = 0; j < 3; j++)
+      box(g, black, 6.12, 0.44 + j * 0.13, side * 1.15, 0.34, 0.055, 0.06);
+    for (const x of [4.35, 7.59])
+      mesh(
+        g,
+        new T.TorusGeometry(0.59, 0.049, 6, 32, Math.PI),
+        0x2c2c30,
+        x,
+        0.51,
+        side * 1.19,
+      );
     const z = side * 1.21;
     panel(
       g,
@@ -625,7 +645,7 @@ export function truck(parent) {
   }
   for (let i = 0; i < 7; i++)
     box(g, black, 8.7, 0.63 + i * 0.143, 0, 0.071, 0.097, 1.86);
-  for (const x of [-3.38, -2.18, -0.98, 4.35, 7.59]) wheel(g, x, 0.53, 1.08);
+  for (const x of [4.35, 7.59]) wheel(g, x, 0.53, 1.08);
   weld(g);
   batchBoxes(g);
   return g;
