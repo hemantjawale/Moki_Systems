@@ -8,7 +8,7 @@ const canvas = find("canvas");
 const updatePanels = chapters();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const duration = 13;
-const stops = [0, 5, 6, 8, 11.7, 13];
+const stops = [0, 5, 6, 8.15, 11.7, 12.26, 13];
 const range = () =>
   Math.max(1, document.documentElement.scrollHeight - innerHeight);
 const progress = () => clamp(scrollY / range()) * duration;
@@ -37,7 +37,7 @@ function draw() {
   time =
     still || Math.abs(target - time) < 0.002
       ? target
-      : time + (target - time) * 0.28;
+      : time + (target - time) * 0.19;
   const t = still ? [0, 0, target < 5.45 ? 5 : 6, 8, 13][chapter] : time;
   if (still) {
     canvas.className = ["", "yard", "truck", "road-view", "ship"][chapter];
@@ -59,7 +59,13 @@ function draw() {
     target > 12.89 ? "Back to top" : "Scroll to explore";
   find("i").textContent = target > 12.89 ? "↑" : "↓";
   const final = find("#final");
-  const fade = ease(t, 11.65, 12.55);
+  const cards = find("#benefits");
+  const enter = ease(t, 11.78, 12.21),
+    depart = ease(t, 12.34, 12.75);
+  cards.style.opacity = enter * (1 - depart);
+  cards.style.transform =
+    "translateY(" + (85 * (1 - enter) - 88 * depart) + "%)";
+  const fade = ease(t, 12.6, 12.97);
   final.style.opacity = fade;
   final.inert = fade < 0.5;
   final.style.pointerEvents = fade < 0.5 ? "none" : "auto";

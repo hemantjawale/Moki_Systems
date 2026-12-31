@@ -28,7 +28,9 @@ try {
     await page.goto(server.resolvedUrls.local[0]);
     const still = reducedMotion === "reduce";
     await page.waitForSelector(still ? "canvas.yard" : 'canvas[class=""]');
-    for (const t of [0, 1.4, 3, 5, 6, 8, 9, 11.7, 13]) {
+    for (const t of [
+      0, 1.2, 2.2, 3.2, 5, 6, 7.4, 7.55, 8, 9, 10, 11.55, 12.26, 13,
+    ]) {
       await page.evaluate(
         (time) =>
           scrollTo(

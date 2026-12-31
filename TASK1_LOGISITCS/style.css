@@ -18,7 +18,7 @@ body {
   letter-spacing: -0.025em;
 }
 main {
-  height: 1050vh;
+  height: 1340vh;
 }
 #stage {
   position: sticky;
@@ -432,5 +432,59 @@ canvas.ship {
   canvas.truck,
   canvas.road-view {
     background-position: center;
+  }
+}
+
+#benefits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: white;
+  opacity: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20vw;
+  align-content: center;
+  row-gap: 7vh;
+  padding-inline: 14vw;
+  text-shadow: 0 2px 16px #000539;
+}
+#benefits article:nth-child(odd) {
+  text-align: right;
+}
+#benefits article:nth-child(odd) h3 {
+  margin-left: auto;
+}
+#benefits h3 {
+  font-size: min(2.45vw, 4.45vh);
+  max-width: 100%;
+  line-height: 0.98;
+}
+#benefits p {
+  font-size: clamp(13px, 1.2vw, 22px);
+  margin: 0.75em 0 0;
+}
+@media (max-width: 700px) {
+  #benefits {
+    padding-inline: 4vw;
+    column-gap: 24vw;
+  }
+  #benefits h3 {
+    font-size: 4.1vw;
+  }
+  #benefits p {
+    font-size: clamp(11px, 3.4vw, 15px);
+  }
+}
+@media (max-height: 480px) {
+  #benefits {
+    padding-inline: 10vw;
+    row-gap: 4vh;
+  }
+  #benefits p {
+    font-size: 11px;
+  }
+  #benefits h3 {
+    font-size: 4vh;
   }
 }
