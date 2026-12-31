@@ -28,7 +28,11 @@ document
 find("#next").onclick = () =>
   go(stops.find((stop) => stop > progress() + 0.1) ?? 0);
 
-function draw() {
+let lastFrame;
+function draw(now = performance.now()) {
+  const elapsed =
+    lastFrame === undefined ? 16.67 : clamp((now - lastFrame) / 42) * 42;
+  lastFrame = now;
   const target = progress();
   const still = reduced.matches || !renderScene;
   const chapter = [0, 4.35, 7.35, 9.4].filter(
@@ -37,8 +41,10 @@ function draw() {
   time =
     still || Math.abs(target - time) < 0.002
       ? target
-      : time + (target - time) * 0.19;
-  const t = still ? [0, 0, target < 5.45 ? 5 : 6, 8, 13][chapter] : time;
+      : time + (target - time) * (1 - Math.exp(-elapsed / 76));
+  const t = still
+    ? [0, 0, target < 5.45 ? 5 : 6, 8.15, target < 12.58 ? 12.26 : 13][chapter]
+    : time;
   if (still) {
     canvas.className = ["", "yard", "truck", "road-view", "ship"][chapter];
   } else {
@@ -70,6 +76,7 @@ function draw() {
   final.inert = fade < 0.5;
   final.style.pointerEvents = fade < 0.5 ? "none" : "auto";
   final.style.transform = "translateY(" + (1 - fade) * 24 + "%)";
+  if (time === target) lastFrame = undefined;
   pending = time !== target ? requestAnimationFrame(draw) : null;
 }
 function schedule() {

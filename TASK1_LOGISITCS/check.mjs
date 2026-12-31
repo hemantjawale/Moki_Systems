@@ -1,7 +1,24 @@
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { route } from "./motion.js";
 import assert from "node:assert/strict";
 
+// The side camera ends with the trailer at -1.31 and the kingpin 4.35 units forward.
+for (const aspect of [0.46, 1, 1.75, 2.17]) {
+  const handoff = route(7.08, aspect);
+  assert.ok(Math.abs(handoff.px - (4.35 - 1.31)) < 0.001);
+  for (let frame = 0; frame <= 120; frame++) {
+    const { px, py, width, height, trailing, angle } = route(
+      7.08 + frame / 120,
+      aspect,
+    );
+    assert.ok(
+      px - 10.5 * Math.cos(trailing) > -width / 2,
+      "Trailer leaves frame",
+    );
+    assert.ok(py + 4.4 * Math.sin(angle) < height / 2, "Cab leaves frame");
+  }
+}
 const server = await preview({ preview: { host: "127.0.0.1", port: 4188 } });
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || "msedge",
@@ -29,7 +46,7 @@ try {
     const still = reducedMotion === "reduce";
     await page.waitForSelector(still ? "canvas.yard" : 'canvas[class=""]');
     for (const t of [
-      0, 1.2, 2.2, 3.2, 5, 6, 7.4, 7.55, 8, 9, 10, 11.55, 12.26, 13,
+      0, 1.2, 2.2, 3.2, 5, 6, 7.08, 7.28, 7.4, 7.55, 8, 9, 10, 11.55, 12.26, 13,
     ]) {
       await page.evaluate(
         (time) =>

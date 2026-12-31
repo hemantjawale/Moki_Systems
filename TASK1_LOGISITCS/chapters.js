@@ -81,6 +81,7 @@ export function chapters() {
     info.lastElementChild.style.opacity = s(7.84, 8.12);
     info.style.transform =
       "translateY(" + (31 * (1 - s(7.55, 8.04)) - 100 * exit) + "%)";
+    footer.classList.toggle("crossing", t >= 7.08 && t < 7.52);
     footer.classList.toggle("light", (t > 3.6 && t < 6.65) || t > 8.62);
   };
 }

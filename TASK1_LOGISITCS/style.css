@@ -26,6 +26,7 @@ main {
   height: 100dvh;
   overflow: hidden;
   isolation: isolate;
+  background: var(--paper);
 }
 canvas,
 #hero,
@@ -488,3 +489,11 @@ canvas.ship {
     font-size: 4vh;
   }
 }
+footer.crossing {
+  mix-blend-mode: difference;
+  color: white;
+}
+.crossing em {
+  background: white;
+}
+
