@@ -1,3 +1,4 @@
+import {ocean} from './sea'
 import * as T from 'three'
 import {container,group,shadow,spreader,stacker,truck} from './models'
 export const clamp=v=>Math.min(1,Math.max(0,v))
@@ -21,9 +22,9 @@ export function createScene(canvas){
  shadow(base,1.3,0,8,19)
  const load=container(yard,5.4,2.6,0xf4f0e5)
  const handler=stacker(yard),head=spreader(yard),lorry=truck(yard)
- let w,h
+ let w,h,sea
  return function render(t){
- if(t>9.6){canvas.hidden=true;return}
+ 
  canvas.hidden=false
  if(w!==canvas.clientWidth||h!==canvas.clientHeight){
  w=canvas.clientWidth;h=canvas.clientHeight
@@ -58,8 +59,19 @@ export function createScene(canvas){
  lorry.position.x=travel+23*(1-step(2.08,2.83))
  handler.g.visible=head.visible=t<4.38
  base.visible=t<2.65
- renderer.render(scene,camera)
+ if(t<9.55)renderer.render(scene,camera)
+ if(t>8.4){
+ sea??=ocean(renderer)
+ const offset=Math.round(h*(1-road))
+ renderer.setScissorTest(true)
+ renderer.setScissor(0,0,w,h-offset)
+ renderer.setViewport(0,-offset,w,h)
+ sea(t,w,h)
+ renderer.setViewport(0,0,w,h)
+ renderer.setScissorTest(false)
+ }
  }
 }
+
 
 

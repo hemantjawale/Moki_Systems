@@ -16,7 +16,7 @@ function draw(){
  find('footer').style.opacity=1-ease(time,.05,.8)+ease(time,4,4.7)
  find('#hero').style.transform='translateY('+(-time*51)+'%)'
  find('header').style.transform='translateY('+(-time*220)+'%)'
- find('#progress b').textContent='0'+stops.filter(stop=>time>=stop-.65).length
+ find('#progress b').textContent='0'+[0,4.35,7.35,9.4].filter(stop=>time>=stop).length
  find('em').style.transform='scaleX('+(.05+.95*time/duration)+')'
  find('#next span').textContent=time>12.89?'Back to top':'Scroll to explore'
  find('i').textContent=time>12.89?'↑':'↓'
@@ -37,3 +37,14 @@ const paintPanels=()=>updatePanels(time)
 addEventListener('scroll',paintPanels)
 addEventListener('resize',paintPanels)
 paintPanels()
+function end(){
+ const final=find("#final")
+ const fade=ease(time,11.65,12.55)
+ final.style.opacity=fade
+ final.inert=fade<.5
+ final.style.pointerEvents=fade<.5?"none":"auto"
+ final.style.transform="translateY("+((1-fade)*24)+"%)"
+}
+addEventListener("scroll",end)
+end()
+
