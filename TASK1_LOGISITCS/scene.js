@@ -33,11 +33,12 @@ export function createScene(canvas){
  const step=(a,b)=>ease(t,a,b)
  const advance=step(.35,1.35),turn=step(1.6,2.8),lift=step(1.36,1.83),drop=step(2.75,3.38),leave=step(3.4,4.38)
  const zoom=step(3.45,4.85),overhead=step(6.1,7),rotate=step(7,7.95)
- const width=Math.max(23,12.7*w/h)+zoom*10+rotate*21
+ const width=Math.max(23,12.7*w/h)+zoom*10+rotate*(w<h ? 0 : 42)
  const height=width*h/w
  camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix()
  const floor=(.846-.09*clamp(1-w/h))*(1-zoom)+.846*zoom+.125*step(.1,1.18)-.53*zoom
  const road=step(8.4,9.55)
+ lorry.traverse(m=>{if(m.material?.transparent && !m.isGroup && m.geometry.parameters.width>1.3)m.visible=overhead<.6})
  frame.position.y=height*((.5-floor)*(1-overhead)+road*.88)-1.2*overhead
  frame.rotation.z=-half*rotate
  yard.rotation.x=.038+(half-.038)*overhead
@@ -60,4 +61,5 @@ export function createScene(canvas){
  renderer.render(scene,camera)
  }
 }
+
 

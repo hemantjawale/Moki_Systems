@@ -36,3 +36,38 @@ header{top:3vh}h1{font-size:min(14.9vw,10vh);top:19%}
 @media(max-height:500px){header{top:2vh}.brand{font-size:22px}.contact{padding:.5em 1em}#hero p{font-size:12px;width:30vw}i{height:28px;width:28px}footer{bottom:2vh}}
 
 @media(min-width:701px) and (max-width:970px){#hero p{width:28vw;right:4vw;font-size:14px}}
+#panels{z-index:-1}
+.road{position:absolute;left:50%;width:240vmax;background:linear-gradient(90deg,#ffffff28 50%,transparent 50%) 0 center / 100px 2px repeat-x,#090b13}
+.road:after{content:'';position:absolute;inset:0;background:#090b13;opacity:calc(1 - var(--lines))}
+.ghost{position:absolute;bottom:54%;text-transform:uppercase;white-space:nowrap;font-size:21vw;line-height:.85;font-weight:850;letter-spacing:-.075em;color:#eeebe3}
+.strip{position:absolute;display:flex;color:white}
+.strip section{width:100vw;padding:0 var(--edge);display:flex;justify-content:space-between;align-items:center;height:42dvh}
+h2{font-size:min(5vw,8vh)}
+h2 span{opacity:.42}
+.intro p{width:29vw;max-width:24em}
+.services article{width:20vw}
+.services svg{width:min(4vw,8vh);margin-bottom:2vh}
+h3{font-size:min(2.4vw,4vh);max-width:8em;letter-spacing:-.045em}
+.services p{font-size:min(1.3vw,2.25vh);color:#bdbfc9}
+.milestones{position:absolute;inset:0;padding:18vh var(--edge)}
+.milestones p{position:absolute;bottom:17%;max-width:30vw}
+.milestones div{position:absolute;left:65%;top:33%;width:25%;font-size:2vw;letter-spacing:-.05em}
+.milestones b{font:14px monospace;color:var(--blue);margin-right:1vw}
+hr{border:none;border-top:1px solid #10111538}
+.light em{background:white}
+@media(max-width:700px){
+.strip .intro{align-items:start;flex-direction:column;justify-content:center}
+.intro h2{font-size:min(8.5vw,5.6vh)}
+.intro p{width:92%;font-size:min(4vw,2.1vh)}
+.strip .services{width:200vw;justify-content:space-around;padding:0}
+.services article{width:39vw}
+.services svg{width:10vw}
+.services h3{font-size:5.7vw}
+.services p{font-size:14px}
+.milestones h2{font-size:5.35vw}
+.milestones div{font-size:4vw;left:66%;width:30%}
+.milestones b{display:block;font-size:11px}
+.milestones p{font-size:min(3.6vw,2vh);max-width:28vw}
+}
+@media(max-height:500px){.intro p{font-size:12px;width:40vw}}
+@media(max-width:700px){.strip .services{display:grid;width:100vw;grid-template-columns:1fr 1fr;padding:2vh var(--edge);gap:1vh 4vw}.services svg{width:min(7vw,5vh);margin-bottom:1vh}.services h3{font-size:min(4.6vw,3.2vh)}.services p{font-size:min(3.3vw,2vh);margin:.5em 0}#next span{max-width:17vw;text-align:left}}

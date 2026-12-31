@@ -31,3 +31,9 @@ addEventListener('scroll',paint)
 addEventListener('resize',paint)
 paint()
 
+import {chapters} from './chapters'
+const updatePanels=chapters()
+const paintPanels=()=>updatePanels(time)
+addEventListener('scroll',paintPanels)
+addEventListener('resize',paintPanels)
+paintPanels()
