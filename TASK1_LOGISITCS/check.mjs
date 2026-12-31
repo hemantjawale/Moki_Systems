@@ -1,17 +1,68 @@
-import {chromium} from 'playwright'
-const browser=await chromium.launch({channel:'msedge',args:['--enable-unsafe-swiftshader']})
-try{
-const page=await browser.newPage()
-page.on('pageerror',e=>console.error(e))
-page.on('console',m=>{if(m.type()==='error') console.error(m.text())})
-await page.goto('http://localhost:5173/')
-await page.waitForTimeout(900)
-for(const [width,height] of [[1200,740],[390,844]]){
-await page.setViewportSize({width,height})
-for(const t of process.argv.slice(2)){
- await page.evaluate(time=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*time/13),Number(t))
- await page.waitForTimeout(450)
- await page.screenshot({path:'.playwright/'+width+'-'+t+'.jpg',quality:85,timeout:8000})
+import { chromium } from "playwright";
+import { preview } from "vite";
+import assert from "node:assert/strict";
+
+const server = await preview({ preview: { host: "127.0.0.1", port: 4188 } });
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL || "msedge",
+  args: ["--enable-unsafe-swiftshader"],
+});
+const errors = [];
+try {
+  for (const [width, height, reducedMotion] of [
+    [1200, 740, "no-preference"],
+    [390, 844, "no-preference"],
+    [844, 390, "reduce"],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      reducedMotion,
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+    page.on("response", (res) => {
+      if (res.status() >= 400) errors.push(res.url());
+    });
+    await page.goto(server.resolvedUrls.local[0]);
+    const still = reducedMotion === "reduce";
+    await page.waitForSelector(still ? "canvas.yard" : 'canvas[class=""]');
+    for (const t of [0, 1.4, 3, 5, 6, 8, 9, 11.7, 13]) {
+      await page.evaluate(
+        (time) =>
+          scrollTo(
+            0,
+            ((document.documentElement.scrollHeight - innerHeight) * time) / 13,
+          ),
+        t,
+      );
+      await page.waitForFunction(
+        (t) =>
+          Math.abs(
+            document.querySelector("em").style.transform.slice(7, -1) -
+              (0.05 + (0.95 * t) / 13),
+          ) < 0.0002,
+        t,
+      );
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        width,
+      );
+      await page.screenshot({
+        path: ".playwright/" + width + "-" + t + ".jpg",
+        quality: 85,
+      });
+    }
+    await page.locator("#next").click();
+    await page.waitForFunction(() => scrollY === 0);
+    await page.locator("header .contact").click();
+    await page.waitForFunction(() => !document.querySelector("#final").inert);
+    await page.close();
+    console.log("Passed", width, height, reducedMotion);
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+  server.httpServer.close();
 }
-}
-}finally{await browser.close()}

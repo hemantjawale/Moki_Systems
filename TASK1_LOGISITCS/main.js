@@ -1,50 +1,91 @@
-import '@fontsource-variable/inter'
-import './style.css'
-const find = selector => document.querySelector(selector)
-const duration = 13
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const range = () => document.documentElement.scrollHeight - innerHeight
-function go(time) {
- window.scrollTo({top:range()*time/duration,behavior:reduced.matches?'instant':'smooth'})
-}
-document.querySelectorAll('[data-go]').forEach(button=>button.onclick=()=>go(+button.dataset.go))
-const stops=[0,5,8,13]
-let time=0
-find('#next').onclick=()=>go(stops.find(stop=>stop>time+.1)??0)
-function draw(){
- time=Math.max(0,Math.min(duration,scrollY/range()*duration))
- find('footer').style.opacity=1-ease(time,.05,.8)+ease(time,4,4.7)
- find('#hero').style.transform='translateY('+(-time*51)+'%)'
- find('header').style.transform='translateY('+(-time*220)+'%)'
- find('#progress b').textContent='0'+[0,4.35,7.35,9.4].filter(stop=>time>=stop).length
- find('em').style.transform='scaleX('+(.05+.95*time/duration)+')'
- find('#next span').textContent=time>12.89?'Back to top':'Scroll to explore'
- find('i').textContent=time>12.89?'↑':'↓'
-}
-addEventListener('scroll',draw,{passive:true})
-addEventListener('resize',draw)
-draw()
-import {createScene,ease} from './scene'
-const render=createScene(find('canvas'))
-const paint=()=>render(time)
-addEventListener('scroll',paint)
-addEventListener('resize',paint)
-paint()
+import "@fontsource-variable/inter";
+import "./style.css";
+import { ease, clamp } from "./motion";
+import { chapters } from "./chapters";
 
-import {chapters} from './chapters'
-const updatePanels=chapters()
-const paintPanels=()=>updatePanels(time)
-addEventListener('scroll',paintPanels)
-addEventListener('resize',paintPanels)
-paintPanels()
-function end(){
- const final=find("#final")
- const fade=ease(time,11.65,12.55)
- final.style.opacity=fade
- final.inert=fade<.5
- final.style.pointerEvents=fade<.5?"none":"auto"
- final.style.transform="translateY("+((1-fade)*24)+"%)"
-}
-addEventListener("scroll",end)
-end()
+const find = (selector) => document.querySelector(selector);
+const canvas = find("canvas");
+const updatePanels = chapters();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const duration = 13;
+const stops = [0, 5, 6, 8, 11.7, 13];
+const range = () =>
+  Math.max(1, document.documentElement.scrollHeight - innerHeight);
+const progress = () => clamp(scrollY / range()) * duration;
+let time = progress(),
+  pending,
+  renderScene;
 
+function go(t) {
+  window.scrollTo({
+    top: Math.round((range() * t) / duration),
+    behavior: reduced.matches ? "instant" : "smooth",
+  });
+}
+document
+  .querySelectorAll("[data-go]")
+  .forEach((button) => (button.onclick = () => go(+button.dataset.go)));
+find("#next").onclick = () =>
+  go(stops.find((stop) => stop > progress() + 0.1) ?? 0);
+
+function draw() {
+  const target = progress();
+  const still = reduced.matches || !renderScene;
+  const chapter = [0, 4.35, 7.35, 9.4].filter(
+    (start) => target >= start,
+  ).length;
+  time =
+    still || Math.abs(target - time) < 0.002
+      ? target
+      : time + (target - time) * 0.28;
+  const t = still ? [0, 0, target < 5.45 ? 5 : 6, 8, 13][chapter] : time;
+  if (still) {
+    canvas.className = ["", "yard", "truck", "road-view", "ship"][chapter];
+  } else {
+    canvas.className = "";
+    renderScene(t);
+  }
+  updatePanels(t);
+  const footer = find("footer");
+  footer.style.opacity = 1 - ease(t, 0.05, 0.8) + ease(t, 4, 4.7);
+  footer.inert = Number(footer.style.opacity) < 0.1;
+  find("#hero").style.transform = "translateY(" + -t * 51 + "%)";
+  find("header").style.transform = "translateY(" + -t * 220 + "%)";
+  find("header").inert = t > 0.5;
+  find("#progress b").textContent = "0" + chapter;
+  find("em").style.transform =
+    "scaleX(" + (0.05 + (0.95 * time) / duration) + ")";
+  find("#next span").textContent =
+    target > 12.89 ? "Back to top" : "Scroll to explore";
+  find("i").textContent = target > 12.89 ? "↑" : "↓";
+  const final = find("#final");
+  const fade = ease(t, 11.65, 12.55);
+  final.style.opacity = fade;
+  final.inert = fade < 0.5;
+  final.style.pointerEvents = fade < 0.5 ? "none" : "auto";
+  final.style.transform = "translateY(" + (1 - fade) * 24 + "%)";
+  pending = time !== target ? requestAnimationFrame(draw) : null;
+}
+function schedule() {
+  if (!pending) pending = requestAnimationFrame(draw);
+}
+async function initialize() {
+  if (
+    !reduced.matches &&
+    !renderScene &&
+    canvas.getContext("webgl2", { alpha: true, antialias: true })
+  ) {
+    const { createScene } = await import("./scene");
+    renderScene = createScene(canvas);
+  }
+  if (reduced.matches && renderScene) {
+    const gl = canvas.getContext("webgl2");
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+  schedule();
+}
+addEventListener("scroll", schedule, { passive: true });
+addEventListener("resize", schedule);
+reduced.addEventListener("change", initialize);
+draw();
+initialize();
