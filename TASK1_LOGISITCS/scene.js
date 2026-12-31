@@ -12,9 +12,9 @@ export function createScene(canvas) {
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-12, 12, 8, -8, 0.1, 200);
   camera.position.z = 70;
-  scene.add(new T.HemisphereLight(0xffffff, 0xc1bbba, 1.68));
+  scene.add(new T.HemisphereLight(0xffffff, 0xd6d4d1, 1.87));
   const sun = new T.DirectionalLight(0xfffaf3, 2.35);
-  sun.position.set(-4, 7, 3);
+  sun.position.set(-5, 6, 3.7);
   scene.add(sun);
   const frame = group(scene),
     yard = group(frame);
@@ -67,7 +67,7 @@ export function createScene(canvas) {
     frame.position.y =
       height * ((0.5 - floor) * (1 - overhead) + road * 0.88) - 1.2 * overhead;
     frame.rotation.z = -half * rotate;
-    yard.rotation.x = 0.038 + (half - 0.038) * overhead;
+    yard.rotation.x = 0.006 + (half - 0.006) * overhead;
     const travel = -1.1 * turn + 2.2 * step(4.65, 6.85) - 1.1 * rotate;
     const x = 5.4 * (1 - turn) + travel;
     const bottom = 2.6 + 0.95 * lift - 2.35 * drop;
