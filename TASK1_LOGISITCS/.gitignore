@@ -1,1 +1,5 @@
 task1_vid.mp4
+node_modules/
+dist/
+.playwright/
+
