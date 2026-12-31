@@ -13,6 +13,7 @@ let time=0
 find('#next').onclick=()=>go(stops.find(stop=>stop>time+.1)??0)
 function draw(){
  time=Math.max(0,Math.min(duration,scrollY/range()*duration))
+ find('footer').style.opacity=1-ease(time,.05,.8)+ease(time,4,4.7)
  find('#hero').style.transform='translateY('+(-time*51)+'%)'
  find('header').style.transform='translateY('+(-time*220)+'%)'
  find('#progress b').textContent='0'+stops.filter(stop=>time>=stop-.65).length
@@ -23,3 +24,10 @@ function draw(){
 addEventListener('scroll',draw,{passive:true})
 addEventListener('resize',draw)
 draw()
+import {createScene,ease} from './scene'
+const render=createScene(find('canvas'))
+const paint=()=>render(time)
+addEventListener('scroll',paint)
+addEventListener('resize',paint)
+paint()
+
